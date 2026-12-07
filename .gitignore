@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# 运行时产物（含需求原文、日志、本机路径）
+tasks/
+.agent-workflow/
+logs/
+*.log
+
+# 本地私密配置（仓库只提交 config.example.toml）
+config.toml
+config.local.toml
+.env
+.env.*
+
+# macOS / 编辑器
+.DS_Store
+.idea/
+.vscode/

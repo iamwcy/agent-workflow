@@ -1,0 +1,88 @@
+# Agent Workflow Kit 配置示例
+# 用法：复制为 config.toml 后按本机情况修改。
+#   cp config.example.toml config.toml
+#
+# 说明：
+# - model 留空 = 不传 --model，使用该 CLI 的默认模型。
+# - 关键原则：reviewer 必须与 planner / implementer 不同模型家族。
+# - 不同 CLI 对模型 ID 的接受格式不同：
+#   * Claude Code：建议用 sonnet / opus / haiku 别名；传某些第三方原始 ID 可能被判为
+#     unrecognized_model。也可通过 ANTHROPIC_DEFAULT_* 环境变量设置默认模型。
+#   * Codex：通常可直接传模型 ID。
+#   * pi：显式传某些第三方模型 ID 可能报 “No API key”；留空用 CLI 默认即可。
+# - 即使出现模型路由警告，只要退出码为 0 且有正常输出，可以忽略。
+
+[project]
+# 空字符串 = init 时的当前目录
+root = ""
+# 是否创建 git worktree（非 git 项目会自动退回当前目录）
+worktree = true
+branch_prefix = "agent/"
+# 必改：你的测试命令。要求可重复执行、失败返回非零。
+test_cmd = "npm test"
+# 可选：lint 命令
+lint_cmd = ""
+# lint 失败是否阻塞（false 时只记录不失败）
+lint_required = false
+# 测试文件 glob；用于冻结/篡改检测。留空数组 = 不冻结。
+test_paths = [
+  "tests/**",
+  "test/**",
+  "__tests__/**",
+  "**/*_test.py",
+  "**/*_test.go",
+  "**/*.test.js",
+  "**/*.test.ts",
+  "**/*.test.jsx",
+  "**/*.test.tsx",
+  "**/*.spec.js",
+  "**/*.spec.ts",
+  "**/*Test.java",
+  "**/*Tests.cs",
+]
+# 单次 agent 调用超时（秒）
+agent_timeout = 1800
+# 测试/lint 命令超时（秒）
+shell_timeout = 1800
+
+[loop]
+# 方案评审最多几轮
+plan_review_rounds = 2
+# 测试失败后最多修复几轮
+fix_rounds = 3
+# 哪些阶段结束后需要人工确认
+human_gates = ["spec", "review"]
+# true = 自动批准人工 gate（包括豁免未决 blocking；不推荐）
+# --yes 只跳过交互提示，不会豁免未决 blocking
+auto_approve = false
+
+[agents.planner]
+kind = "claude"
+model = ""
+args = []
+
+[agents.reviewer]
+kind = "codex"
+# 示例：改成与 planner/implementer 不同家族的模型。
+model = "gpt-5-codex"
+args = ["--sandbox", "workspace-write"]
+
+[agents.implementer]
+kind = "pi"
+model = ""
+args = []
+
+[agents.reporter]
+kind = "claude"
+model = ""
+args = []
+
+[herdr]
+# auto: 在 Herdr 内自动用 pane；不在 Herdr 内则 headless
+# on:   必须用 Herdr，否则报错
+# off:  始终 headless
+mode = "auto"
+# 依次用于第 1/2/3 个 pane 的分屏方向
+pane_directions = ["right", "down", "down"]
+# reporter 是否也开 pane（默认 false，走 headless，节省空间）
+report_in_pane = false
